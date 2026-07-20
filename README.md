@@ -98,6 +98,28 @@ O retorno será um JSON:
 
 A resposta contém um header X-Total-Count com o total de registros retornados.
 
+## Endpoint de Blob
+A API também expõe um endpoint para ler BLOBs diretamente:
+
+```
+GET /blob?table=ITENS&pk=ITEM_ID:42&column=IMAGEM
+Authorization: Bearer <token>
+Accept: application/octet-stream
+```
+
+O endpoint retorna o BLOB em streaming e expõe headers úteis para controle de cache e retomada:
+
+- `Content-Type`: tipo detectado a partir do primeiro chunk, fallback `application/octet-stream`
+- `Content-Length`: tamanho exato do BLOB
+- `ETag`: `"sha256-<hex>"`
+- `Accept-Ranges: bytes`
+- `Content-Range`: presente quando o cliente solicita um range
+- `304 Not Modified`: quando `If-None-Match` coincide com o hash atual
+- `404 Not Found`: quando o registro não existe
+- `410 Gone`: quando o registro existe, mas o BLOB está ausente ou foi apagado
+
+O parâmetro `pk` aceita chaves compostas no formato `COL1:VAL1;COL2:VAL2`, com nomes e valores URL-encoded.
+
 # Problemas com charsets
 A conversão dos dados e envio via javascript/firebird às vezes gera problemas relacionados com charset, especialmente se os campos VARCHAR das tabelas estiverem sem Charset ou sem Collate. O retorno é sempre tratado, mas às vezes vocês precisarão realizar alguns workarouds com os sqls.  
 

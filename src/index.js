@@ -12,5 +12,6 @@ app.use(jwt);
 app.use(express.json());
 
 app.post('/query', FirebirdController.query);
+app.get('/blob', FirebirdController.blob);
 
 app.listen(process.env.PORT || 3000);

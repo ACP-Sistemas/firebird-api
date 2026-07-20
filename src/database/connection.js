@@ -30,6 +30,20 @@ module.exports = {
                 reject(error);
             }
         });
+    },
+
+    attach: doConnection,
+
+    async queryOnDb(db, sql) {
+        return new Promise((resolve, reject) => {
+            db.query(sql, (error, results) => {
+                if (error) {
+                    reject(error);
+                } else {
+                    resolve(results);
+                }
+            }, transactionOptions);
+        });
     }
 }
 
